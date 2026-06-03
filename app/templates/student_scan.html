@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Barcode Scanner</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        #video-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 20px;
+        }
+        video {
+            width: 100%;
+            border-radius: 10px;
+            border: 3px solid #3498db;
+        }
+        #scan-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            height: 150px;
+            border: 3px solid #2ecc71;
+            background: rgba(46, 204, 113, 0.1);
+        }
+        #status {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .status-scanning {
+            background: #3498db;
+            color: white;
+        }
+        .status-success {
+            background: #2ecc71;
+            color: white;
+        }
+        .status-error {
+            background: #e74c3c;
+            color: white;
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .cancel-btn {
+            background: #e74c3c;
+        }
+        .cancel-btn:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>
+            {% if mode == 'login' %}
+                Scan Barcode to Login
+            {% else %}
+                Scan Barcode to Logout
+            {% endif %}
+        </h2>
+        
+        <div id="video-container">
+            <video id="camera" autoplay></video>
+            <div id="scan-box"></div>
+        </div>
+        
+        <div id="status" class="status-scanning">
+            {% if mode == 'login' %}
+                Please show your barcode to the camera
+            {% else %}
+                Please show your barcode to logout
+            {% endif %}
+        </div>
+        
+        <div>
+            <button onclick="captureFrame()">Scan Now</button>
+            <button class="cancel-btn" onclick="window.location.href='{{ url_for('student_login') }}'">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const mode = "{{ mode }}";
+        let videoStream = null;
+        
+        // Access camera
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                const video = document.getElementById('camera');
+                video.srcObject = stream;
+                videoStream = stream;
+            } catch (error) {
+                console.error('Camera error:', error);
+                document.getElementById('status').innerHTML = 
+                    'Camera access failed. Please check permissions.';
+                document.getElementById('status').className = 'status-error';
+            }
+        }
+        
+        // Capture frame and send for processing
+        async function captureFrame() {
+            const video = document.getElementById('camera');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            // Draw video frame to canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convert to blob
+            canvas.toBlob(async (blob) => {
+                const formData = new FormData();
+                formData.append('image', blob, 'frame.jpg');
+                formData.append('mode', mode);
+                
+                const statusDiv = document.getElementById('status');
+                statusDiv.innerHTML = 'Processing barcode...';
+                statusDiv.className = 'status-scanning';
+                
+                try {
+                    const response = await fetch('/api/scan_barcode', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        statusDiv.innerHTML = 'Success! Redirecting...';
+                        statusDiv.className = 'status-success';
+                        
+                        // Stop camera
+                        if (videoStream) {
+                            videoStream.getTracks().forEach(track => track.stop());
+                        }
+                        
+                        // Redirect after delay
+                        setTimeout(() => {
+                            window.location.href = result.redirect;
+                        }, 1500);
+                    } else {
+                        statusDiv.innerHTML = result.message || 'Scan failed. Try again.';
+                        statusDiv.className = 'status-error';
+                    }
+                } catch (error) {
+                    console.error('Scan error:', error);
+                    statusDiv.innerHTML = 'Scan error. Please try again.';
+                    statusDiv.className = 'status-error';
+                }
+            }, 'image/jpeg');
+        }
+        
+        // Start camera on page load
+        window.addEventListener('DOMContentLoaded', startCamera);
+        
+        // Stop camera when leaving page
+        window.addEventListener('beforeunload', () => {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>

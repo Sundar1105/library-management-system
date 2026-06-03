@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard - Library System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        /* Header Styles */
+        .header {
+            background: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .student-info h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .student-info p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .stars {
+            color: #f1c40f;
+            font-size: 20px;
+            margin-top: 5px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .feedback-btn, .logout-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .feedback-btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            border: none;
+        }
+        .feedback-btn:hover {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.3);
+        }
+        .logout-btn {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c0392b 0%, #a93226 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+        .sidebar-section h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .library-timer {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .timer-display {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .timer-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        .quick-links {
+            list-style: none;
+        }
+        .quick-links li {
+            margin-bottom: 10px;
+        }
+        .quick-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #2c3e50;
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .quick-links a:hover {
+            background: #f8f9fa;
+            color: #3498db;
+        }
+        
+        /* Books Section */
+        .books-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .section-header h2 {
+            color: #2c3e50;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 1px solid #eee;
+        }
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .book-cover {
+            height: 180px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+        }
+        .book-content {
+            padding: 20px;
+        }
+        .book-title {
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .book-meta {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .book-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .book-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .read-btn {
+            background: #3498db;
+            color: white;
+            border: 2px solid #3498db;
+        }
+        .read-btn:hover {
+            background: #2980b9;
+            border-color: #2980b9;
+        }
+        .download-btn {
+            background: white;
+            color: #3498db;
+            border: 2px solid #3498db;
+        }
+        .download-btn:hover {
+            background: #f8f9fa;
+        }
+        .empty-books {
+            text-align: center;
+            padding: 50px 20px;
+            color: #7f8c8d;
+        }
+        .empty-books i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #bdc3c7;
+        }
+        .empty-books h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+        
+        /* Library Status */
+        .library-status {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .status-info h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-info p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2ecc71;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: static;
+            }
+        }
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .header-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            .books-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="student-info">
+            <h1>Welcome, {{ student.user_id }}</h1>
+            <p>{{ student.email }}</p>
+            <div class="stars">
+                {% for i in range(5) %}
+                    {% if i < student.stars %}
+                        <i class="fas fa-star"></i>
+                    {% else %}
+                        <i class="far fa-star"></i>
+                    {% endif %}
+                {% endfor %}
+                <small style="color: #7f8c8d; margin-left: 10px; font-size: 14px;">
+                    ({{ student.stars }}/5 stars)
+                </small>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{{ url_for('student_feedback') }}" class="feedback-btn">
+                <i class="fas fa-comment-dots"></i> Give Feedback
+            </a>
+            <a href="{{ url_for('scan_barcode_logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt"></i> Logout (Scan Barcode)
+            </a>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Library Timer -->
+            <div class="library-timer">
+                <h3><i class="fas fa-clock"></i> Library Status</h3>
+                <div class="timer-display" id="timerDisplay">--:--:--</div>
+                <div class="timer-label" id="timerLabel">Library is open</div>
+            </div>
+            
+            <!-- Quick Stats -->
+
+            <!-- Quick Links -->
+            <div class="sidebar-section">
+                <h3><i class="fas fa-link"></i> Quick Links</h3>
+                <ul class="quick-links">
+                    <li>
+                        <a href="#books">
+                            <i class="fas fa-book"></i>
+                            <span>Browse Books</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('student_feedback') }}">
+                            <i class="fas fa-comment"></i>
+                            <span>Submit Feedback</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ url_for('scan_barcode_logout') }}">
+                            <i class="fas fa-qrcode"></i>
+                            <span>Scan Barcode Logout</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Important Notes -->
+            <div class="sidebar-section">
+                <h3><i class="fas fa-exclamation-circle"></i> Important</h3>
+                <div style="font-size: 13px; color: #7f8c8d; line-height: 1.6;">
+                    <p>• Library hours: 9:00 AM - 5:00 PM</p>
+                    <p>• Scan barcode both during login & logout</p>
+                    <p>• Feedback helps improve our library</p>
+                    <p>• Download books for offline reading</p>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <div class="books-section" id="books">
+                <div class="section-header">
+                    <h2><i class="fas fa-book-open"></i> Available Books</h2>
+                    <div style="color: #7f8c8d; font-size: 14px;">
+                        {{ books|length }} books available
+                    </div>
+                </div>
+                
+                {% if books %}
+                <div class="books-grid">
+                    {% for book in books %}
+                    <div class="book-card">
+                        <div class="book-cover">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="book-content">
+                            <h3 class="book-title">{{ book.title }}</h3>
+                            <div class="book-meta">
+                                <i class="far fa-calendar"></i>
+                                Uploaded: {{ book.upload_date.strftime('%b %d, %Y') }}
+                            </div>
+                            <div class="book-actions">
+                                <a href="{{ url_for('view_book', filename=book.filename) }}" 
+                                   target="_blank" class="book-btn read-btn">
+                                    <i class="fas fa-eye"></i> Read
+                                </a>
+                                <a href="{{ url_for('view_book', filename=book.filename) }}" 
+                                   download class="book-btn download-btn">
+                                    <i class="fas fa-download"></i> Download
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-books">
+                    <i class="fas fa-book"></i>
+                    <h3>No Books Available</h3>
+                    <p>There are no books in the library yet. Please check back later.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Library Timer
+        function updateTimer() {
+            const now = new Date();
+            const closeTime = new Date();
+            closeTime.setHours(17, 0, 0, 0); // 5:00 PM
+            
+            const timerDisplay = document.getElementById('timerDisplay');
+            const timerLabel = document.getElementById('timerLabel');
+            
+            if (now >= closeTime) {
+                timerDisplay.textContent = "00:00:00";
+                timerLabel.textContent = "Library is closed";
+                timerLabel.style.color = "#e74c3c";
+                
+                // Auto-logout after 30 seconds
+                setTimeout(() => {
+                    alert('Library is closed. You will be logged out.');
+                    window.location.href = '{{ url_for("student_logout") }}';
+                }, 30000);
+                return;
+            }
+            
+            // Calculate remaining time
+            const diffMs = closeTime - now;
+            const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            const diffSecs = Math.floor((diffMs % (1000 * 60)) / 1000);
+            
+            // Format time
+            const formattedTime = 
+                diffHrs.toString().padStart(2, '0') + ':' +
+                diffMins.toString().padStart(2, '0') + ':' +
+                diffSecs.toString().padStart(2, '0');
+            
+            timerDisplay.textContent = formattedTime;
+            
+            // Update label based on time remaining
+            if (diffHrs < 1) {
+                timerLabel.textContent = `Closing in ${diffMins} minutes`;
+                timerLabel.style.color = diffMins < 30 ? "#e74c3c" : "#f39c12";
+            } else {
+                timerLabel.textContent = "Library is open";
+                timerLabel.style.color = "#2ecc71";
+            }
+        }
+        
+        // Update timer every second
+        updateTimer();
+        setInterval(updateTimer, 1000);
+        
+        // Check library time every minute
+        setInterval(() => {
+            const now = new Date();
+            const hour = now.getHours();
+            
+            if (hour >= 17) { // After 5 PM
+                window.location.href = '{{ url_for("student_login") }}';
+            }
+        }, 60000);
+        
+        // Add click animation to book cards
+        document.querySelectorAll('.book-card').forEach(card => {
+            card.addEventListener('click', function(e) {
+                if (!e.target.closest('a')) {
+                    this.style.transform = 'scale(0.98)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                }
+            });
+        });
+        
+        // Add star rating animation
+        document.querySelectorAll('.stars i').forEach((star, index) => {
+            star.style.transitionDelay = `${index * 100}ms`;
+        });
+        
+        // Auto-refresh page every 5 minutes to update book list
+        setTimeout(() => {
+            location.reload();
+        }, 300000);
+        
+        // Add smooth scrolling for quick links
+        document.querySelectorAll('.quick-links a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Add book search functionality
+        function searchBooks() {
+            const searchTerm = prompt('Search for books:');
+            if (searchTerm) {
+                const bookCards = document.querySelectorAll('.book-card');
+                bookCards.forEach(card => {
+                    const title = card.querySelector('.book-title').textContent.toLowerCase();
+                    if (title.includes(searchTerm.toLowerCase())) {
+                        card.style.display = 'block';
+                        card.style.animation = 'highlight 1s';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                
+                // Add highlight animation
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes highlight {
+                        0% { background-color: transparent; }
+                        50% { background-color: #fff3cd; }
+                        100% { background-color: transparent; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        // Add keyboard shortcut for search (Ctrl+F)
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                searchBooks();
+            }
+        });
+    </script>
+</body>
+</html>

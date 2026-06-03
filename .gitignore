@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Database
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Flask
+.env
+.flaskenv
+.wsgi
+
+# Uploaded files (keep folders)
+app/static/uploads/*
+!app/static/uploads/.gitkeep
+app/static/books/*
+!app/static/books/.gitkeep
+app/static/barcodes/*
+!app/static/barcodes/.gitkeep
+
+# Logs
+*.log
+*.pid
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
